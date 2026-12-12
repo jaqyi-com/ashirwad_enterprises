@@ -2,7 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import AddToRfq from '@/components/AddToRfq';
 import PartGraphic from '@/components/PartGraphic';
-import ProductGallery from '@/components/ProductGallery';
+import ProductMedia from '@/components/part3d/ProductMedia';
 import ProductCard from '@/components/ProductCard';
 import { Breadcrumbs, DemoNotice } from '@/components/PageHero';
 import { getCatalog, related, toIndex } from '@/lib/catalog';
@@ -77,7 +77,7 @@ export default async function ProductPage({ params }) {
 
       <section className="container-x grid gap-10 py-10 lg:grid-cols-[minmax(0,1.15fr)_minmax(0,1fr)] lg:gap-16">
         <div data-reveal="scale" className="relative aspect-[5/4] bg-sand p-10 md:p-16 lg:sticky lg:top-28 lg:self-start">
-          {p.images?.length ? <ProductGallery images={p.images} alt={p.name} fallback={drawing} /> : drawing}
+          <ProductMedia model={p.model3d} images={p.images || []} alt={p.name} fallback={drawing} />
           <span className="absolute left-4 top-4 bg-paper px-3 py-1 text-[11px] font-medium uppercase tracking-wider">{cat.short || cat.name}</span>
         </div>
 
