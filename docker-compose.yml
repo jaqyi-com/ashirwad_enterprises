@@ -1,0 +1,26 @@
+# Production stack for the Ubuntu VPS:  docker compose up -d --build
+# Caddy on the host terminates HTTPS and routes /api/* to the RFQ API and everything else to the website.
+services:
+  web:
+    build:
+      context: ./web
+      args:
+        IMS_API_URL: ${IMS_API_URL:-https://ashirwad-ims-api.vercel.app/api}
+    restart: unless-stopped
+    environment:
+      IMS_API_URL: ${IMS_API_URL:-https://ashirwad-ims-api.vercel.app/api}
+    ports:
+      - "127.0.0.1:8080:3000"
+
+  api:
+    build: ./api
+    restart: unless-stopped
+    env_file: ./api/.env
+    ports:
+      - "127.0.0.1:8081:8000"
+    volumes:
+      - rfq-data:/data          # SQLite database + uploaded drawings — back this up
+
+volumes:
+  rfq-data:
+    name: ashirwad-rfq-data

@@ -1,0 +1,7 @@
+.cache/
+node_modules/
+web/.next/
+web/out/
+api/.env
+api/data/
+__pycache__/

@@ -1,0 +1,19 @@
+# Host-level reverse proxy with automatic HTTPS (Let's Encrypt).
+# sudo apt install caddy  →  copy this to /etc/caddy/Caddyfile  →  sudo systemctl reload caddy
+ashirwadenterprises.site, www.ashirwadenterprises.site {
+  encode gzip
+  request_body {
+    max_size 60MB        # RFQ drawings: 5 files x 10 MB
+  }
+  handle /api/* {
+    reverse_proxy 127.0.0.1:8081
+  }
+  handle {
+    reverse_proxy 127.0.0.1:8080
+  }
+  header {
+    X-Content-Type-Options nosniff
+    Referrer-Policy strict-origin-when-cross-origin
+    X-Frame-Options SAMEORIGIN
+  }
+}
