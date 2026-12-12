@@ -29,35 +29,52 @@ function guessShape(name = '') {
 
 const thumb = (url, w) => (typeof url === 'string' && /\/api\/products\/images\/[a-z0-9]+$/i.test(url) ? `${url}?w=${w}` : url);
 
+// Website groups by part type, read from the public name. The IMS categories are
+// accounting (HSN) groups such as "Miscellaneous/Unclassified", which mean nothing to a buyer.
+const PART_GROUPS = [
+  { slug: 'weld-nut-plates', name: 'Weld Nut Plates', short: 'Weld nut plates', test: /weld nut plate/i,
+    description: 'Plates with weld nuts for bolted mounting. Made to drawing — ask for a quote on your size and thread.' },
+  { slug: 'brackets', name: 'Brackets', short: 'Brackets', test: /bracket/i,
+    description: 'L, U, Z and mounting brackets in a range of sizes. Made to drawing — ask for a quote on your size.' },
+  { slug: 'plates', name: 'Plates', short: 'Plates', test: /plate/i,
+    description: 'Mounting, base, switch and gusset plates. Made to drawing — ask for a quote on your size and hole pattern.' },
+  { slug: 'strips', name: 'Strips', short: 'Strips', test: /strip/i,
+    description: 'Flat, slotted, tapped and T-strips. Made to drawing — ask for a quote on your size.' },
+  { slug: 'inserts', name: 'Inserts', short: 'Inserts', test: /insert/i,
+    description: 'Sheet-metal inserts in a range of sizes. Made to drawing — ask for a quote on your size.' },
+  { slug: 'washers', name: 'Washers', short: 'Washers', test: /washer/i,
+    description: 'Washers in a range of sizes. Made to drawing — ask for a quote on your size.' },
+  { slug: 'components', name: 'Other Components', short: 'Components', test: /hinge|clamp|cover|cage|spacer|stiffener|flange|support|clip|channel|angle|stay rod/i,
+    description: 'Hinges, clamps, covers, spacers and other sheet-metal components. Made to drawing — ask for a quote.' },
+];
+
 function fromApi(data) {
-  const localCats = new Map(localCatalog.categories.map((c) => [c.slug, c]));
-  const catSlug = new Map();
-  const categories = (data.categories || []).map((c, i) => {
-    const slug = slugify(c.name) || `category-${i + 1}`;
-    catSlug.set(c.id, slug);
-    const local = localCats.get(slug);
-    return {
-      slug,
-      name: local?.name || c.name,
-      short: local?.short || c.name.split('/')[0],
-      description: local?.description || `${c.name} made by ${site.name}, ${site.city}. Ask for a quote on standard or custom sizes.`,
-      order: i,
-      count: c.count,
-    };
-  });
-  const uncategorised = (data.products || []).some((p) => !p.category);
-  if (uncategorised) categories.push({ slug: 'other', name: 'Other products', short: 'Other', description: `More products from ${site.name}.`, order: 999, count: 0 });
+  const imsName = new Map((data.categories || []).map((c) => [c.id, c.name]));
+  const groups = new Map();
+  const groupFor = (p) => {
+    const g = PART_GROUPS.find((x) => x.test.test(p.name));
+    if (g) return g;
+    const raw = p.category ? imsName.get(p.category.id) || '' : '';
+    const clean = raw && !/miscellaneous|unclassified/i.test(raw) ? raw.replace(/\s*\(.*?\)\s*/g, ' ').split('/')[0].trim() : '';
+    return clean
+      ? { slug: slugify(clean), name: clean, short: clean, description: `${clean} made by ${site.name}, ${site.city}. Ask for a quote on standard or custom sizes.` }
+      : { slug: 'other', name: 'Other Products', short: 'Other', description: `More products from ${site.name}. Ask for a quote.` };
+  };
+  const category = (p) => {
+    const g = groupFor(p);
+    if (!groups.has(g.slug)) groups.set(g.slug, { slug: g.slug, name: g.name, short: g.short, description: g.description, count: 0 });
+    groups.get(g.slug).count++;
+    return g.slug;
+  };
 
   const products = (data.products || []).map((p) => {
-    const category = p.category ? catSlug.get(p.category.id) : 'other';
-    if (!p.category) categories.find((c) => c.slug === 'other').count++;
     const images = (p.images || []).filter(Boolean);
     return {
       id: p.id,
       sku: p.ref,
       slug: `${slugify(p.name)}-${p.ref.toLowerCase()}`,
       name: p.name,
-      category,
+      category: category(p),
       material: '',
       thickness: '',
       finish: p.finish || '',
@@ -76,6 +93,9 @@ function fromApi(data) {
       updatedAt: p.updatedAt,
     };
   });
+  const order = [...PART_GROUPS.map((g) => g.slug)];
+  const categories = [...groups.values()]
+    .map((c) => ({ ...c, order: order.includes(c.slug) ? order.indexOf(c.slug) : c.slug === 'other' ? 999 : 500 }));
   return finish({ source: 'ims', categories, products });
 }
 
