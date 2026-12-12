@@ -79,7 +79,7 @@ export default function HeroSlider({ productCount }) {
             <h1 className="sr-only">Ashirwad Enterprises — sheet metal fabrication, laser cutting, pressing and welding in Indore</h1>
             <p key={'s' + i} className="max-w-md animate-[rise_.5s_ease-out] text-[15px] leading-relaxed text-ink/80">{s.sub}</p>
             <div className="mt-6 flex flex-wrap items-center gap-6">
-              <Link href="/products/" className="btn-dark !px-7 !py-4">Browse {productCount} products</Link>
+              <Link href="/products/" className="btn-dark !px-7 !py-4">{productCount ? `Browse ${productCount} products` : 'Browse products'}</Link>
               <Link href="/rfq/" className="text-xs font-medium uppercase tracking-wider link-u">Request a quote</Link>
             </div>
           </div>

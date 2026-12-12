@@ -19,7 +19,7 @@ export default async function ProductsPage() {
       {isDemo && <DemoNotice />}
       <PageHero
         crumbs={[{ label: 'Home', href: '/' }, { label: 'Products' }]}
-        eyebrow={`${products.length.toLocaleString('en-IN')} products · ${categories.length} categories`}
+        eyebrow={products.length ? `${products.length.toLocaleString('en-IN')} products · ${categories.length} categories` : 'Made to drawing'}
         title="Product catalogue"
         intro="Search the full range by name, SKU, material or thickness. Add parts to your RFQ list and send one enquiry for everything — or send a drawing for anything not listed."
       >

@@ -211,10 +211,14 @@ export default function Catalog({ initialItems, initialTotal, categories, facets
 
           {visible.length === 0 ? (
             <div className="bg-sand px-6 py-16 text-center">
-              <p className="font-display text-2xl uppercase">No matching products</p>
-              <p className="mx-auto mt-3 max-w-md text-sm text-muted">We make most parts to drawing. If it is not listed, send us the drawing and quantity and we will quote it.</p>
+              <p className="font-display text-2xl uppercase">{initialTotal === 0 && !activeChips.length && !s.q ? 'Catalogue coming soon' : 'No matching products'}</p>
+              <p className="mx-auto mt-3 max-w-md text-sm text-muted">
+                {initialTotal === 0 && !activeChips.length && !s.q
+                  ? 'We are adding our products here. Most parts are made to drawing — send yours with the quantity and we will quote it.'
+                  : 'We make most parts to drawing. If it is not listed, send us the drawing and quantity and we will quote it.'}
+              </p>
               <div className="mt-6 flex justify-center gap-3">
-                <button onClick={clearAll} className="btn-outline">Clear filters</button>
+                {(activeChips.length > 0 || s.q) && <button onClick={clearAll} className="btn-outline">Clear filters</button>}
                 <Link href="/rfq/" className="btn-bronze">Send a drawing <ArrowRight className="h-4 w-4" /></Link>
               </div>
             </div>

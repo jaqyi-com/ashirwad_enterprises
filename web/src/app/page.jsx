@@ -50,7 +50,7 @@ export default async function Home() {
   return (
     <>
       {isDemo && <DemoNotice />}
-      <HeroSlider productCount={countLabel} />
+      <HeroSlider productCount={catalog.products.length ? countLabel : ''} />
 
       {/* Capability band — dark, three columns */}
       <section className="bg-ink text-white">
@@ -70,6 +70,8 @@ export default async function Home() {
         </div>
       </section>
 
+      {catalog.products.length > 0 && (
+        <>
       {/* Categories */}
       <section className="container-x py-20 md:py-24">
         <SectionHead eyebrow="Product categories" title={`${countLabel} parts across ${categories.length} product lines`} href="/products/" linkLabel="Full catalogue" />
@@ -101,6 +103,9 @@ export default async function Home() {
           {top.map((it, n) => <ProductCard key={it.s} item={it} reveal={n} />)}
         </div>
       </section>
+
+        </>
+      )}
 
       {/* Process marquee */}
       <section aria-hidden="true" className="marquee overflow-hidden border-y border-line py-6">
