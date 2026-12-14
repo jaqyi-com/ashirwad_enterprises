@@ -57,16 +57,16 @@ export default function HeroSlider({ productCount }) {
           </p>
         </div>
 
-        {/* giant word + art */}
-        <div className="relative flex items-center">
+        {/* giant word, then the part beneath it: stacked so the two never overlap */}
+        <div className="flex min-h-0 flex-col items-center justify-center gap-2 py-4 lg:gap-4">
           <h2
             key={'w' + i}
             aria-hidden="true"
-            className="display pointer-events-none absolute inset-x-0 top-1/2 -translate-y-1/2 select-none whitespace-nowrap text-center text-[18vw] font-semibold leading-none text-ink lg:text-[15.5vw] 2xl:text-[230px]"
+            className="display pointer-events-none select-none whitespace-nowrap text-center text-[15vw] font-semibold leading-[0.9] text-ink sm:text-[12vw] lg:text-[9.5vw] 2xl:text-[150px]"
           >
             <SplitWord text={s.word} />
           </h2>
-          <div key={'a' + i} className="relative z-10 mx-auto h-[260px] w-[80%] max-w-[860px] sm:w-full animate-[rise_.7s_ease-out] sm:h-[380px] lg:h-[500px]">
+          <div key={'a' + i} className="relative z-10 h-[190px] w-full max-w-[560px] min-h-0 animate-[rise_.7s_ease-out] sm:h-[240px] lg:h-[clamp(220px,30svh,320px)]">
             <div className="float-slow h-full w-full">
               <PartGraphic {...s.art} className="h-full w-full drop-shadow-[0_40px_40px_rgba(20,20,20,.18)]" title="" />
             </div>
